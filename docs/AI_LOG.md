@@ -50,3 +50,11 @@
 **What I did:** Described the architecture (React/Vercel, FastAPI/Render, PostgreSQL, JWT + bcrypt). Review corrected my explanation of bcrypt vs JWT and that not all routes are protected.
 **What Claude Code caught:** where the token is stored (chose sessionStorage, D10); bcrypt's 72-byte password limit; servers running in UTC; the seeded staff password leaking into Git; Render's free-tier limits.
 **Result:** 15 endpoints, each traced to a story; a request-flow walkthrough; a consistent error format.
+
+## Entry 6 – 2027-01-01 – Claude Code setup
+**Tools:** Claude (chat); Claude Code (Opus 5.6)
+**What I set up:** CLAUDE.md written by hand (no code yet for /init), importing only PLAN.md to save context; path-scoped rules for API, database, tests and frontend; permissions in settings.json (allow tests, ask before commits, pushes and migrations, deny .env access); three subagents: code-reviewer and security-reviewer (Opus, read-only) and test-writer (Sonnet, tests only).
+**What the security-reviewer found in my permissions:** `git diff --no-index` could print .env; only `cat` was blocked; PowerShell commands weren't covered; other .env files and force-push variants slipped through.
+**What I changed:** Had Claude Code fix these (checking the docs for PowerShell syntax), ignore all .env files except .env.example, and add ask rules for rm, git clean and git reset --hard.
+**Tested:** Reading .env was blocked, reading .env.example worked, Get-Content .env in PowerShell was blocked, and git status ignored .env but showed .env.example.
+**Takeaway:** A deny list only prevents accidents. Real protection is layered: rules, .gitignore, hooks and dev-only secrets.
