@@ -1,0 +1,234 @@
+# Requirements and Design
+
+## Requirements
+
+The Clinic Appointment Booking System lets patients book, view, cancel and reschedule appointments with a clinic's doctors. Staff use it to view each day's appointments, record attendance, and maintain doctors and their working hours.
+
+There are two roles: **patient** and **staff**.
+
+### Scope
+
+**In scope**
+
+- User stories CB-1 to CB-11
+- Seeded staff accounts, doctors and working hours
+- Sample data only
+
+**Out of scope**
+
+- Staff self-registration and a separate admin role (see D1 in [DECISIONS.md](DECISIONS.md))
+- Login rate limiting: a possible future "Could" story, needed before any real use
+- Staff booking, cancelling or rescheduling on behalf of patients
+- Removing doctors
+- Lunch breaks, doctor leave and public holidays
+- Email or SMS notifications
+- Password reset and email verification
+- Appointment history for patients
+- Payments and medical records
+- Multiple clinics or timezones
+
+### User stories
+
+#### Priorities
+
+| Story | Title | Priority | Reason |
+|---|---|---|---|
+| CB-1 | Create an account | Must | Patients need an account before they can book. |
+| CB-2 | Log in | Must | Every protected action depends on identity and role. |
+| CB-3 | See doctors | Must | First step of booking. |
+| CB-4 | Book an appointment | Must | Core purpose of the system. |
+| CB-5 | See upcoming appointments | Must | Patients need to confirm and find their bookings; CB-6 starts here. |
+| CB-6 | Cancel an appointment | Must | Without it, unwanted slots stay blocked. |
+| CB-7 | Reschedule an appointment | Should | Useful, but cancelling and rebooking is a workaround. |
+| CB-8 | View a day's appointments | Must | Main staff need; CB-9 starts here. |
+| CB-9 | Mark completed or no-show | Must | Small, and CB-6 AC-4 depends on these statuses. |
+| CB-10 | Add and update doctors | Could | Seeded data covers it, it rarely changes, and no other story needs it. |
+| CB-11 | Set working hours | Should | Seeded at first, but hours change and they control every slot. |
+
+After the Must stories, the build order is CB-11, CB-7, then CB-10.
+
+#### CB-1 Create an account (Must)
+
+As a new patient, I want to create an account with my name, email and password, so that I can book and manage my appointments.
+
+- **AC-1 Successful registration:** Given I am a new visitor, when I submit a name, valid email and valid password, then a patient account is created and I can log in.
+- **AC-2 Email already in use:** Given an account exists with that email (ignoring upper/lower case), when I register with it, then no account is created and I am told the email is already registered.
+- **AC-3 Invalid input:** Given a blank name, badly formed email or password under 8 characters, when I submit, then no account is created and each invalid field shows a message.
+- **AC-4 No staff sign-up:** Given I am registering, when my request tries to set a staff role, then I never receive staff access.
+
+#### CB-2 Log in (Must)
+
+As a patient or staff member, I want to log in securely, so that only I can access what my role allows.
+
+- **AC-1 Successful login:** Given I have an account, when I enter the correct email and password, then I am logged in and see the pages for my role.
+- **AC-2 Wrong details:** Given the email is unknown or the password is wrong, when I log in, then I am refused with the same message in both cases.
+- **AC-3 Wrong role:** Given I am logged in as a patient, when I request a staff page or action, then it is rejected and no staff data is returned.
+- **AC-4 Session ended:** Given my session has expired or I logged out, when I open a protected page, then I am asked to log in.
+
+#### CB-3 See doctors (Must)
+
+As a patient, I want to see a list of doctors and their specialisations, so that I can choose the right doctor.
+
+- **AC-1 Doctor list:** Given I am a logged-in patient, when I open the doctors page, then I see every doctor's name and specialisation.
+- **AC-2 Empty list:** Given there are no doctors, when I open the page, then I see a "no doctors available" message.
+- **AC-3 Load failure:** Given the list cannot be loaded, when I open the page, then I see an error and can retry.
+
+#### CB-4 Book an appointment (Must)
+
+As a patient, I want to choose a doctor and one of their free time slots, so that I can book a consultation.
+
+- **AC-1 Successful booking:** Given I am a logged-in patient and a doctor has an available slot, when I select the doctor and slot and confirm, then an appointment is created, appears in my upcoming appointments, and the slot is no longer shown as available to other patients.
+- **AC-2 Slot already taken:** Given a slot has already been booked by another patient (including two patients booking at the same moment), when I try to book it, then the booking is rejected and I am told the slot is no longer available.
+- **AC-3 Booking in the past:** Given I am choosing a slot, when I try to book a date or time that has already passed, then the booking is rejected and I am told past appointments cannot be booked.
+- **AC-4 Doctor unavailable:** Given the doctor is not working at the selected date or time, when I try to book it, then the booking is rejected and I am told the doctor is not available at that time.
+- **AC-5 Not logged in:** Given I am not logged in, when I try to confirm a booking, then the booking is rejected and I am asked to log in.
+- **AC-6 Overlapping booking:** Given I already have an appointment at a certain time, when I try to book another appointment at the same time with any doctor, then the booking is rejected and I am told I already have an appointment then.
+- **AC-7 View free slots:** Given I am a logged-in patient, when I choose a doctor and date, then I see only free, future slots within that doctor's working hours, or a message that none are available.
+- **AC-8 Too far ahead:** Given a date more than 30 days ahead, when I try to book it, then the booking is rejected and I am told the booking limit.
+- **AC-9 Staff cannot book:** Given I am logged in as staff, when I try to book an appointment, then the request is rejected as not permitted.
+
+#### CB-5 See upcoming appointments (Must)
+
+As a patient, I want to see my upcoming appointments, so that I can keep track of them.
+
+- **AC-1 Upcoming list:** Given I have upcoming appointments, when I open my appointments, then I see each one's doctor, specialisation, date and time, soonest first.
+- **AC-2 Excluded appointments:** Given I have cancelled, completed, no-show or past appointments, when I open the list, then they are not shown.
+- **AC-3 No appointments:** Given I have no upcoming appointments, when I open the list, then I see a message and a link to book.
+- **AC-4 Only my own:** Given other patients have appointments, when I open the list, then I never see theirs.
+
+#### CB-6 Cancel an appointment (Must)
+
+As a patient, I want to cancel an upcoming appointment, so that the slot is freed if I can't attend.
+
+- **AC-1 Successful cancellation:** Given I am a logged-in patient with an upcoming appointment, when I cancel it and confirm, then its status changes to cancelled and it no longer appears in my upcoming appointments.
+- **AC-2 Someone else's appointment:** Given an appointment belongs to another patient, when I try to cancel it, then the request is rejected, the appointment is not changed, and the response does not reveal that the appointment exists.
+- **AC-3 Already cancelled:** Given an appointment is already cancelled, when I try to cancel it again, then I am told it is already cancelled.
+- **AC-4 Completed or no-show:** Given an appointment is marked completed or no-show, when I try to cancel it, then the cancellation is rejected and I am told completed or no-show appointments cannot be cancelled.
+- **AC-5 Slot released:** Given I cancelled an upcoming appointment, when another patient views that doctor's availability, then the slot is available again, as long as it is still within the doctor's working hours and not in the past.
+- **AC-6 Past appointment:** Given an appointment's time has already passed but it is still marked booked, when I try to cancel it, then the cancellation is rejected and I am told past appointments cannot be cancelled.
+- **AC-7 Not logged in:** Given I am not logged in, when I try to cancel an appointment, then the request is rejected and I am asked to log in.
+
+#### CB-7 Reschedule an appointment (Should)
+
+As a patient, I want to reschedule an appointment to another free slot, so that I can move it to a time that suits me.
+
+- **AC-1 Successful reschedule:** Given I have an upcoming appointment, when I choose another free slot with the same doctor and confirm, then the appointment moves to it and the old slot is released.
+- **AC-2 Invalid new slot:** Given the new slot is taken, past, outside working hours, more than 30 days ahead or clashes with another of my appointments, when I confirm, then I am told why and my original appointment is unchanged.
+- **AC-3 Cannot be rescheduled:** Given my appointment is cancelled, completed, no-show or past, when I try to reschedule it, then the request is rejected and I am told why.
+- **AC-4 Someone else's appointment:** Given an appointment belongs to another patient, when I try to reschedule it, then the request is rejected, the appointment is not changed, and the response does not reveal that it exists.
+
+#### CB-8 View a day's appointments (Must)
+
+As a staff member, I want to view all appointments for a chosen day, so that I can prepare for the day and manage patient flow.
+
+- **AC-1 Day list:** Given I am logged in as staff, when I choose a day, then I see all its appointments, whatever their status, in time order with time, doctor, patient name and email, and status.
+- **AC-2 Default day:** Given I am logged in as staff, when I open the page, then today in clinic time is shown.
+- **AC-3 Empty day:** Given a day has no appointments, when I choose it, then I see a message saying so.
+- **AC-4 Patients blocked:** Given I am logged in as a patient, when I request the day view, then it is rejected and no appointment data is returned.
+
+#### CB-9 Mark completed or no-show (Must)
+
+As a staff member, I want to mark an appointment as completed or no-show, so that the clinic keeps accurate records.
+
+- **AC-1 Successful update:** Given a booked appointment whose start time has been reached, when I mark it completed or no-show as staff, then the new status is saved and shown in the day view.
+- **AC-2 Too early:** Given an appointment has not started, when I try to mark it as staff, then the update is rejected and I am told why.
+- **AC-3 Cancelled appointment:** Given an appointment is cancelled, when I try to mark it as staff, then the update is rejected and I am told why.
+- **AC-4 Correcting a mistake:** Given an appointment is completed or no-show, when I switch it to the other status as staff, then it is updated. It cannot return to booked.
+- **AC-5 Patients blocked:** Given I am logged in as a patient, when I try to mark any appointment, then the request is rejected and nothing changes.
+
+#### CB-10 Add and update doctors (Could)
+
+As a staff member, I want to add and update doctor information, so that patients see accurate details.
+
+- **AC-1 Add a doctor:** Given I am logged in as staff, when I save a doctor with a name and specialisation, then the doctor appears in the patient list, with no free slots until working hours are set.
+- **AC-2 Update a doctor:** Given a doctor exists, when I change the name or specialisation as staff, then patients see the new details and existing appointments are kept.
+- **AC-3 Invalid input:** Given the name or specialisation is blank, when I save as staff, then nothing is saved and the field shows a message.
+- **AC-4 Patients blocked:** Given I am logged in as a patient, when I try to add or update a doctor, then the request is rejected and nothing changes.
+
+#### CB-11 Set working hours (Should)
+
+As a staff member, I want to set and update doctors' working hours, so that patients can see which slots are free.
+
+- **AC-1 Set hours:** Given I am logged in as staff, when I set a start and end time for a doctor's weekday, then free slots for that weekday follow the new hours.
+- **AC-2 Day off:** Given a doctor has no hours on a weekday, when a patient views that day, then no slots are shown.
+- **AC-3 Invalid hours:** Given the end is not after the start, or a time is not on :00 or :30, when I save as staff, then nothing changes and I am told why.
+- **AC-4 Existing bookings:** Given upcoming appointments fall outside the new hours, when I save as staff, then the hours are saved, those appointments stay booked, and I see a list of them.
+- **AC-5 Patients blocked:** Given I am logged in as a patient, when I try to change working hours, then the request is rejected and nothing changes.
+
+### Non-functional requirements
+
+**Security**
+
+- Passwords are stored only as salted bcrypt hashes.
+- Sessions expire after 60 minutes.
+- The server checks role and ownership on every request.
+- The patient's identity comes from the session, never from the request body.
+- Secrets are kept in environment variables and never committed to Git.
+- The deployed system uses HTTPS.
+
+**Validation**
+
+- The server validates all input. Browser checks are only for convenience.
+- The database enforces unique emails.
+- The database also prevents double booking, even for simultaneous requests: at most one booked appointment per doctor and start time, and one per patient and start time. Cancelled appointments do not count.
+
+**Error messages**
+
+- Messages use plain language and say what went wrong and what to do next.
+- All errors use one consistent format and suitable HTTP status codes.
+- Stack traces and database errors are never shown to users.
+
+**Performance**
+
+- With about 10 doctors and 1,000 appointments, normal requests respond within 1 second on a development machine.
+
+**Data privacy**
+
+- Only sample data is used.
+- Patients can see only their own appointments and details.
+- Only name, email and password are collected. No medical details or reason for visit are stored.
+- Logs contain no passwords, session tokens or patient details.
+
+**Usability**
+
+- Pages work at phone and desktop widths.
+- Form fields have labels.
+- Cancelling an appointment asks for confirmation.
+
+**Testability**
+
+- Every acceptance criterion of a Must story has at least one test, automated where practical.
+- Simultaneous booking is tested against PostgreSQL.
+- Tests can control the current time.
+
+### Assumptions
+
+**Definitions**
+
+- **Past:** a slot or appointment is past once its start time is reached, in clinic time.
+- **Upcoming:** an appointment is upcoming if its status is booked and its start time is later than now.
+- **Booking limit:** patients can book from today up to 30 days ahead.
+- **Statuses:** booked, cancelled, completed and no-show. Only booked appointments hold a slot.
+
+**Clinic and slots**
+
+- There is one clinic, and its timezone is Asia/Kolkata.
+- Slots are 30 minutes long with no gaps between them.
+- Working hours are a weekly pattern with one time range per day. They do not cross midnight.
+- Working hours start and end on :00 or :30, so two slots either share a start time or do not overlap.
+- A time that does not match a slot, such as 10:07, or that runs past closing time counts as "doctor not available".
+
+**Order of checks**
+
+When several rules fail at once, the first failure in this order is reported. Login and role are always checked first.
+
+- **Booking:** past, too far ahead, doctor unavailable, patient's own overlap, slot taken.
+- **Cancelling:** ownership, already cancelled, completed or no-show, past.
+
+**Behaviour**
+
+- Patients can cancel or reschedule right up to the start time.
+- Rescheduling keeps the same doctor. To change doctor, a patient cancels and books again.
+- If a change in working hours affects a booking, staff contact the patient outside the system, and the patient makes any change.
+- An appointment that staff never mark stays booked, but leaves the patient's upcoming list once its start time is reached.
+- Registration reveals when an email is already registered. This is accepted for clarity because only sample data is used.
