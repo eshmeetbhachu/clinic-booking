@@ -33,3 +33,9 @@
 - Ownership must be checked first when cancelling, so errors never reveal other patients' appointments.
 **What I changed:** chose bcrypt (it offered bcrypt or Argon2); agreed to move CB-10 to Could; added login rate limiting as a possible future story; edited the HTTPS line myself after reading the file.
 **Final decision:** Approved. Written to docs/REQUIREMENTS_AND_DESIGN.md.
+
+## Entry 3 – 2027-01-01 – Design: screens and wireframes
+**Tools:** Claude (chat); Claude Code ([model]), normal mode
+**What I did:** Wrote a spec for 10 screens. Review showed it had drifted from my requirements (wrong story IDs, a phone field, past appointments, out-of-scope doctor fields). I fixed these and cut it to 8 screens.
+**AI output:** Claude (chat) generated wireframes from my spec. Claude Code then compared them with my text and found 5 mismatches (labels, error placement, missing buttons and message area).
+**What I changed:** Fixed 3 in the wireframes and 2 in my spec.
