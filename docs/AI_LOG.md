@@ -39,3 +39,8 @@
 **What I did:** Wrote a spec for 10 screens. Review showed it had drifted from my requirements (wrong story IDs, a phone field, past appointments, out-of-scope doctor fields). I fixed these and cut it to 8 screens.
 **AI output:** Claude (chat) generated wireframes from my spec. Claude Code then compared them with my text and found 5 mismatches (labels, error placement, missing buttons and message area).
 **What I changed:** Fixed 3 in the wireframes and 2 in my spec.
+
+## Entry 4 – 2027-01-01 – Data model
+**Tools:** Claude (chat); Claude Code (Opus 5.6), plan mode
+**What I did:** Designed the 4 tables. Review corrected "encrypted" to "hashed", added status and timestamps to appointments, and the partial unique indexes for double booking.
+**What Claude Code caught:** my prompt's "no column without a requirement" rule flagged my own timestamps (I kept them and added a traceability requirement); start times not forced onto :00/:30; case-sensitive email uniqueness; the need to lock rows for status changes; the Python vs PostgreSQL weekday numbering difference.

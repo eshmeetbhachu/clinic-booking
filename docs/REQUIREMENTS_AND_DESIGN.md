@@ -201,6 +201,10 @@ As a staff member, I want to set and update doctors' working hours, so that pati
 - Simultaneous booking is tested against PostgreSQL.
 - Tests can control the current time.
 
+**Traceability**
+
+- Users and appointments record when they were created, and appointments when they were last changed.
+
 ### Assumptions
 
 **Definitions**
@@ -298,3 +302,111 @@ When several rules fail at once, the first failure in this order is reported. Lo
 **User:** staff
 
 **Shows:** list of doctors with name and specialisation, "Add doctor" button, "Edit" button for each doctor, a form with name and specialisation fields and "Save" and "Cancel" buttons, a message under each invalid field, success and error message area.
+
+### Data model
+
+There are four tables. All times are shown and checked in clinic time (Asia/Kolkata).
+
+```mermaid
+erDiagram
+    USERS ||--o{ APPOINTMENTS : "books (patient)"
+    DOCTORS ||--o{ APPOINTMENTS : "has"
+    DOCTORS ||--o{ WORKING_HOURS : "works"
+
+    USERS {
+        integer id PK
+        text name
+        text email UK
+        text password_hash
+        enum role
+        timestamptz created_at
+    }
+    DOCTORS {
+        integer id PK
+        text name
+        text specialisation
+    }
+    WORKING_HOURS {
+        integer id PK
+        integer doctor_id FK
+        integer day_of_week
+        time start_time
+        time end_time
+    }
+    APPOINTMENTS {
+        integer id PK
+        integer patient_id FK
+        integer doctor_id FK
+        timestamptz start_time
+        enum status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+```
+
+`timestamptz` is a timestamp with timezone.
+
+#### users
+
+| Column | Type | Rules |
+|---|---|---|
+| id | integer | Primary key |
+| name | text | Required |
+| email | text | Required, unique ignoring upper/lower case |
+| password_hash | text | Required, bcrypt hash |
+| role | enum: patient, staff | Required, default patient |
+| created_at | timestamptz | Required, set automatically, for traceability |
+
+#### doctors
+
+| Column | Type | Rules |
+|---|---|---|
+| id | integer | Primary key |
+| name | text | Required |
+| specialisation | text | Required |
+
+#### working_hours
+
+| Column | Type | Rules |
+|---|---|---|
+| id | integer | Primary key |
+| doctor_id | integer | Required, foreign key to doctors.id |
+| day_of_week | integer | Required, 0 (Monday) to 6 (Sunday) |
+| start_time | time | Required, on :00 or :30 |
+| end_time | time | Required, on :00 or :30, after start_time |
+
+Each doctor has at most one row per weekday. No row means a day off.
+
+#### appointments
+
+| Column | Type | Rules |
+|---|---|---|
+| id | integer | Primary key |
+| patient_id | integer | Required, foreign key to users.id |
+| doctor_id | integer | Required, foreign key to doctors.id |
+| start_time | timestamptz | Required, on :00 or :30; the slot lasts 30 minutes |
+| status | enum: booked, cancelled, completed, no_show | Required, default booked |
+| created_at | timestamptz | Required, set automatically, for traceability |
+| updated_at | timestamptz | Required, updated on every change, for traceability |
+
+Rescheduling changes `start_time` on the same row. Cancelling changes `status`; the row is kept.
+
+#### Constraints
+
+**Enforced by the database**
+
+- **One booking per doctor and time:** unique index on (doctor_id, start_time) for booked appointments only. Rejects the second of two simultaneous requests, and frees the slot on cancellation. Supports CB-6 AC-2, CB-8 AC-5 and CB-9 AC-1 and AC-2.
+- **One booking per patient and time:** unique index on (patient_id, start_time) for booked appointments only. Supports CB-6 AC-6 and CB-9 AC-2.
+- **Appointments start on :00 or :30:** appointments cannot partly overlap, which the two rules above rely on. Supports CB-6 AC-2, AC-4 and AC-6.
+- **Unique email:** unique index on the lowercase email. Supports CB-3 AC-2.
+- **One row per doctor and weekday:** unique (doctor_id, day_of_week). Supports CB-13 AC-1 and AC-2.
+- **Valid working hours:** day_of_week is 0 to 6, times are on :00 or :30, and end_time is after start_time. Supports CB-13 AC-3.
+- **Foreign keys:** every appointment has an existing user and doctor, and working hours belong to an existing doctor. Supports CB-7 AC-1 and CB-10 AC-1.
+- **Default role is patient:** an account is never staff by accident. Supports CB-3 AC-4.
+
+**Enforced by the API**
+
+- No past bookings, the 30-day limit and the doctor's working hours: CB-6 AC-3, AC-4 and AC-8.
+- Only patients can book: CB-6 AC-9.
+- Allowed status changes, with the appointment row locked while it is checked and changed: CB-8 AC-3, AC-4 and AC-6, CB-9 AC-3, CB-11 AC-2 to AC-4.
+- If the database rejects a booking, the API checks the patient's own bookings first and then reports either "you already have an appointment then" or "the slot is no longer available": CB-6 AC-2 and AC-6.

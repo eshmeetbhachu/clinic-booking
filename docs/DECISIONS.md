@@ -35,3 +35,21 @@
 **Chosen:** bcrypt, with sessions that expire after 60 minutes
 **Why:** A standard, well-supported choice that I've used before (Antier project). Short sessions limit the damage if a token leaks.
 **Trade-off:** Argon2 is newer and slightly stronger; patients must log in again after an hour.
+
+## D7 – A day off is stored as no working-hours row (2027-01-01)
+**Options:** (1) no row for a day off, (2) an is_available flag on every weekday row
+**Chosen:** 1
+**Why:** Simpler, and avoids contradictory rows such as "not available, 09:00–13:00".
+**Trade-off:** The "day off" state is implied by a missing row rather than stored explicitly.
+
+## D8 – Double booking is prevented by the database (2027-01-01)
+**Options:** (1) check in application code only, (2) partial unique indexes in PostgreSQL
+**Chosen:** 2, with application checks in front for clear error messages
+**Why:** Two simultaneous requests can both pass a code check before either saves. A unique index on (doctor_id, start_time) and on (patient_id, start_time), only for booked appointments, makes the database reject the second one. Cancelled appointments are excluded, so freed slots can be booked again.
+**Trade-off:** Depends on PostgreSQL partial indexes, and the API must turn the database's constraint error into a clear message.
+
+## D9 – Status changes lock the appointment row (2027-01-01)
+**Options:** (1) check status then update, (2) lock the row, check status, then update
+**Chosen:** 2
+**Why:** Cancelling, rescheduling and marking can hit the same appointment at the same moment. Without a lock, both requests could see "booked" and both change it.
+**Trade-off:** A second request briefly waits for the first to finish.
