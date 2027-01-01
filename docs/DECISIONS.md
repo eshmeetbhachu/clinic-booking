@@ -29,3 +29,9 @@
 **Chosen:** 1
 **Why:** Fixes misclicks with one simple rule, so records stay accurate. Not allowing a return to "booked" keeps the status flow simple and safe.
 **Trade-off:** A genuine mistake to "booked" can't be undone in the app.
+
+## D6 – bcrypt for passwords, 60-minute sessions (2027-01-01)
+**Options:** bcrypt or Argon2 for hashing
+**Chosen:** bcrypt, with sessions that expire after 60 minutes
+**Why:** A standard, well-supported choice that I've used before (Antier project). Short sessions limit the damage if a token leaks.
+**Trade-off:** Argon2 is newer and slightly stronger; patients must log in again after an hour.

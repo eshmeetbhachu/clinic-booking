@@ -19,4 +19,13 @@
 - Chose to keep existing bookings and flag them to staff (D3), weekly hours with one range per day (D4), and allowing completed ↔ no-show corrections (D5).
 - I hadn't thought about any of these three cases. They're now decisions D3–D5.
 
-
+## Entry 2 – 2027-01-01 – Requirements plan reviewed and written
+**Tool:** Claude Code (opus 5.6), plan mode
+**Result:** A plan with a critique of my stories, criteria for every story, priorities, non-functional requirements and assumptions.
+**What it caught that I missed:**
+- CB-2 only let patients log in, but staff need to log in too.
+- Checking for a free slot and then saving isn't enough: two simultaneous requests could both pass. The database must enforce "one booked appointment per doctor and time" and "one per patient and time", ignoring cancelled ones.
+- Undefined terms ("upcoming", "past") and no limit on how far ahead patients could book (now 30 days).
+- Ownership must be checked first when cancelling, so errors never reveal other patients' appointments.
+**What I changed:** chose bcrypt (it offered bcrypt or Argon2); agreed to move CB-10 to Could; added login rate limiting as a possible future story; edited the HTTPS line myself after reading the file.
+**Final decision:** Approved. Written to docs/REQUIREMENTS_AND_DESIGN.md.
