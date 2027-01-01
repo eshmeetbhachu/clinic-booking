@@ -58,3 +58,10 @@
 **What I changed:** Had Claude Code fix these (checking the docs for PowerShell syntax), ignore all .env files except .env.example, and add ask rules for rm, git clean and git reset --hard.
 **Tested:** Reading .env was blocked, reading .env.example worked, Get-Content .env in PowerShell was blocked, and git status ignored .env but showed .env.example.
 **Takeaway:** A deny list only prevents accidents. Real protection is layered: rules, .gitignore, hooks and dev-only secrets.
+
+## Entry 7 – 2027-01-02 – Skills and hooks
+**Tools:** Claude (chat); Claude Code (Opus 5.6)
+**What I set up:** Three slash-only skills: /story (runs one story through plan → approval → code → test-writer → reviewers → suggested commit, never commits), /review (combines both reviewers' findings) and /log (drafts a log entry; I edit and add it). Two hooks: a PreToolUse guard that blocks any tool call touching a .env file, in Bash and PowerShell, and a PostToolUse ruff formatter for Python files.
+**What was wrong / changed:** VS Code flagged the AI-written argument-hint as invalid YAML (square brackets are read as a list); quoting it fixed it. The hook closes the gaps the security-reviewer found in my permission rules.
+**Tested:** A Python one-liner reading .env, which my permission rules didn't cover, was blocked by the hook; .env.example was still readable.
+**Takeaway:** Skills make the workflow repeatable; hooks enforce rules with code instead of relying on instructions.

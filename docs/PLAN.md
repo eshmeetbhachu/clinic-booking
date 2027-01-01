@@ -66,7 +66,7 @@ Each phase lists its goal, what is built, and how it is verified before moving o
 ## Progress
 | Phase | Status |
 |---|---|
-| 0 – Project setup | To do |
+| 0 – Project setup | Done |
 | 1 – Foundation | To do |
 | 2 – Accounts and login | To do |
 | 3 – Doctors and free slots | To do |
