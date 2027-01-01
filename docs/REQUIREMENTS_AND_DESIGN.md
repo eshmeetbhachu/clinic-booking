@@ -232,3 +232,69 @@ When several rules fail at once, the first failure in this order is reported. Lo
 - If a change in working hours affects a booking, staff contact the patient outside the system, and the patient makes any change.
 - An appointment that staff never mark stays booked, but leaves the patient's upcoming list once its start time is reached.
 - Registration reveals when an email is already registered. This is accepted for clarity because only sample data is used.
+
+## Design
+
+### Screens
+
+**Navigation bar (shared)**
+
+- Patient: Doctors, My Appointments, Log out
+- Staff: Daily Schedule, Working Hours, Doctors, Log out
+- After login, patients go to My Appointments and staff go to Daily Schedule.
+
+#### Login (CB-4)
+![Login](design/wireframes/01-login.png)
+
+**User:** anyone
+
+**Shows:** email field, password field, "Log in" button, "Create a new account" link, error message area. After login, patients go to My Appointments and staff go to Daily Schedule.
+
+#### Patient Registration (CB-3)
+![Patient Registration](design/wireframes/02-register.png)
+
+**User:** anyone (new patients)
+
+**Shows:** full name field, email field, password field (minimum 8 characters), confirm password field, "Create Account" button, link back to login, a message under each invalid field (e.g. "This email is already registered" under the email field).
+
+#### Available Doctors (CB-5)
+![Available Doctors](design/wireframes/03-doctors.png)
+
+**User:** patient
+
+**Shows:** list of doctors with name and specialisation, a "Book" button for each doctor, "No doctors available" message when the list is empty, error message with a "Retry" button if the list can't load. Optional: filter by specialisation.
+
+#### Book Appointment (CB-6)
+![Book Appointment](design/wireframes/04-book-appointment.png)
+
+**User:** patient
+
+**Shows:** selected doctor's name and specialisation, date picker (today up to 30 days ahead), list of free time slots for the chosen date, "No free slots" message when there are none, "Confirm booking" button, success message, error message area (e.g. slot no longer available, you already have an appointment at that time).
+
+#### My Appointments (CB-7, CB-8, CB-9)
+![My Appointments](design/wireframes/05-my-appointments.png)
+
+**User:** patient (landing page)
+
+**Shows:** list of upcoming appointments, soonest first, with doctor's name, specialisation, date and time; "Cancel" button with a confirmation dialog; "Reschedule" button (opens free slots for the same doctor); "No upcoming appointments" message with a link to book; success and error message area.
+
+#### Daily Schedule (CB-10, CB-11)
+![Daily Schedule](design/wireframes/06-daily-schedule.png)
+
+**User:** staff (landing page)
+
+**Shows:** date selector (defaults to today), list of that day's appointments in time order with time, doctor's name, patient's name, patient's email and status (booked, cancelled, completed, no-show); "Mark completed" and "Mark no-show" buttons shown only once an appointment's start time has been reached; option to switch between completed and no-show; "No appointments on this day" message.
+
+#### Manage Working Hours (CB-13)
+![Manage Working Hours](design/wireframes/07-working-hours.png)
+
+**User:** staff
+
+**Shows:** doctor selector; for each weekday (Monday to Sunday), a start time and end time in :00 or :30 steps, or "Day off"; "Save" button; validation message (e.g. end must be after start); after saving, a list of upcoming appointments that now fall outside the new hours.
+
+#### Manage Doctors (CB-12)
+![Manage Doctors](design/wireframes/08-manage-doctors.png)
+
+**User:** staff
+
+**Shows:** list of doctors with name and specialisation, "Add doctor" button, "Edit" button for each doctor, a form with name and specialisation fields and "Save" and "Cancel" buttons, a message under each invalid field, success and error message area.
