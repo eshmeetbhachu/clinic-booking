@@ -1,5 +1,18 @@
 # Requirements and Design
 
+## Contents
+
+- [Requirements](#requirements)
+  - [Scope](#scope)
+  - [User stories](#user-stories)
+  - [Non-functional requirements](#non-functional-requirements)
+  - [Assumptions](#assumptions)
+- [Design](#design)
+  - [Screens](#screens)
+  - [Data model](#data-model)
+  - [Architecture](#architecture)
+  - [API endpoints](#api-endpoints)
+
 ## Requirements
 
 The Clinic Appointment Booking System lets patients book, view, cancel and reschedule appointments with a clinic's doctors. Staff use it to view each day's appointments, record attendance, and maintain doctors and their working hours.
@@ -12,6 +25,7 @@ There are two roles: **patient** and **staff**.
 
 - User stories CB-3 to CB-13
 - Seeded staff accounts, doctors and working hours
+- Deployment to Render (API and database) and Vercel (frontend)
 - Sample data only
 
 **Out of scope**
@@ -53,7 +67,7 @@ As a new patient, I want to create an account with my name, email and password, 
 
 - **AC-1 Successful registration:** Given I am a new visitor, when I submit a name, valid email and valid password, then a patient account is created and I can log in.
 - **AC-2 Email already in use:** Given an account exists with that email (ignoring upper/lower case), when I register with it, then no account is created and I am told the email is already registered.
-- **AC-3 Invalid input:** Given a blank name, badly formed email or password under 8 characters, when I submit, then no account is created and each invalid field shows a message.
+- **AC-3 Invalid input:** Given a blank name, badly formed email or password under 8 characters or over 72 bytes (the bcrypt limit), when I submit, then no account is created and each invalid field shows a message.
 - **AC-4 No staff sign-up:** Given I am registering, when my request tries to set a staff role, then I never receive staff access.
 
 #### CB-4 Log in (Must)
@@ -410,3 +424,103 @@ Rescheduling changes `start_time` on the same row. Cancelling changes `status`; 
 - Only patients can book: CB-6 AC-9.
 - Allowed status changes, with the appointment row locked while it is checked and changed: CB-8 AC-3, AC-4 and AC-6, CB-9 AC-3, CB-11 AC-2 to AC-4.
 - If the database rejects a booking, the API checks the patient's own bookings first and then reports either "you already have an appointment then" or "the slot is no longer available": CB-6 AC-2 and AC-6.
+
+### Architecture
+
+```mermaid
+flowchart LR
+    subgraph Device["User's device"]
+        Browser["Browser<br/>runs the React app"]
+    end
+    subgraph Vercel
+        Frontend["Frontend files<br/>React + Vite + Tailwind"]
+    end
+    subgraph Render
+        API["API<br/>FastAPI + SQLAlchemy"]
+        DB[("PostgreSQL")]
+    end
+    Frontend -->|"HTTPS: page files"| Browser
+    Browser -->|"HTTPS: JSON + Bearer token"| API
+    API -->|"SQL"| DB
+```
+
+Vercel only delivers the frontend files. The React app runs in the browser and calls the API directly.
+
+| Part | Technology | Local | Production |
+|---|---|---|---|
+| Frontend | React, Vite, Tailwind | Vite development server | Vercel |
+| API | FastAPI, SQLAlchemy | Runs on the developer's machine | Render |
+| Database | PostgreSQL | Docker | Render PostgreSQL |
+
+**Database changes**
+
+- The schema is created and changed only through Alembic migrations (D2). Migrations run before a new version of the API starts.
+
+**Authentication**
+
+- Passwords are hashed with bcrypt at registration and checked at login (D6).
+- Login returns a signed JWT that expires after 60 minutes, together with the user's role. The token contains only the user id and expiry time.
+- The frontend keeps the token in sessionStorage and sends it in an `Authorization: Bearer` header. Logging out deletes it.
+
+**Authorisation**
+
+- Register, login and the health check are public. Every other endpoint requires a valid token.
+- The API loads the user from the database on each request and checks their role.
+- For a patient's appointment, the API also checks ownership. Another patient's appointment gets the same "not found" response as one that does not exist.
+
+**Configuration and security**
+
+- The database URL, JWT secret, allowed frontend origin and seeded staff password are environment variables, never stored in Git.
+- The frontend's only setting is the API address. Frontend settings are visible in the browser, so they never contain secrets.
+- CORS allows only the frontend's origin. It limits browsers only, so it does not replace the token and role checks.
+- Production uses HTTPS.
+- URLs contain only ids and dates, so patient details do not reach the server logs.
+- The API works out "today" and "past" in Asia/Kolkata, whatever the server's own timezone.
+- Vercel sends every page address to the React app, so refreshing a page works.
+
+#### Request flow
+
+Example: a patient books an appointment.
+
+1. The patient selects a slot and clicks "Confirm booking".
+2. The browser sends `POST /appointments` with the doctor id, start time and Bearer token.
+3. The API checks the token's signature and expiry, loads the user and checks that they are a patient.
+4. The API validates the input, then checks the booking rules in order: past, too far ahead, doctor unavailable, patient's own overlap, slot taken.
+5. SQLAlchemy inserts the appointment. The patient id comes from the token, not the request.
+6. PostgreSQL applies the unique indexes. If another request took the slot first, the insert is rejected (D8).
+7. The API returns 201 with the new appointment, or an error with a clear message.
+8. The browser shows the success or error message.
+
+### API endpoints
+
+| Method | Path | Access | Purpose | Stories |
+|---|---|---|---|---|
+| GET | `/health` | public | Check that the API is running | – |
+| POST | `/auth/register` | public | Create a patient account | CB-3 |
+| POST | `/auth/login` | public | Log in; returns the token and role | CB-4 |
+| GET | `/doctors` | patient, staff | List doctors with their specialisations | CB-5, CB-12, CB-13 |
+| POST | `/doctors` | staff | Add a doctor | CB-12 |
+| PATCH | `/doctors/{id}` | staff | Update a doctor's name or specialisation | CB-12 |
+| GET | `/doctors/{id}/slots?date=` | patient | List a doctor's free slots on a date | CB-6, CB-9 |
+| GET | `/doctors/{id}/working-hours` | staff | Show a doctor's weekly hours | CB-13 |
+| PUT | `/doctors/{id}/working-hours` | staff | Replace a doctor's weekly hours; returns upcoming appointments now outside them | CB-13 |
+| POST | `/appointments` | patient | Book a slot | CB-6 |
+| GET | `/appointments/mine` | patient | List my upcoming appointments | CB-7 |
+| PATCH | `/appointments/{id}` | patient (owner) | Reschedule to another slot with the same doctor | CB-9 |
+| POST | `/appointments/{id}/cancel` | patient (owner) | Cancel an appointment | CB-8 |
+| GET | `/appointments?date=` | staff | List all appointments on a day; defaults to today | CB-10 |
+| PATCH | `/appointments/{id}/status` | staff | Mark completed or no-show, or switch between them | CB-11 |
+
+Logging out needs no endpoint, because the frontend deletes the token.
+
+#### Error responses
+
+All errors use the same JSON format: a code, a message for the user and, for invalid input, a message per field.
+
+| Status | Used when |
+|---|---|
+| 401 | Not logged in, session expired, or wrong email or password |
+| 403 | Logged in with the wrong role |
+| 404 | Not found, or the appointment belongs to another patient |
+| 409 | Conflict: email already registered, slot taken, overlapping appointment, or the appointment's status or time does not allow the change |
+| 422 | Invalid input, including a slot that is past, too far ahead or outside the doctor's working hours |

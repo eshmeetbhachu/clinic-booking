@@ -53,3 +53,9 @@
 **Chosen:** 2
 **Why:** Cancelling, rescheduling and marking can hit the same appointment at the same moment. Without a lock, both requests could see "booked" and both change it.
 **Trade-off:** A second request briefly waits for the first to finish.
+
+## D10 – JWT stored in sessionStorage (2027-01-01)
+**Options:** (1) sessionStorage, (2) localStorage, (3) memory only, (4) httpOnly cookie
+**Chosen:** 1
+**Why:** Survives a page refresh but is cleared when the tab closes, which suits shared clinic computers.
+**Trade-off:** Scripts on the page could read it. An httpOnly cookie would be safer but needs cross-site cookie and CSRF setup, since the frontend and API are on different domains.

@@ -44,3 +44,9 @@
 **Tools:** Claude (chat); Claude Code (Opus 5.6), plan mode
 **What I did:** Designed the 4 tables. Review corrected "encrypted" to "hashed", added status and timestamps to appointments, and the partial unique indexes for double booking.
 **What Claude Code caught:** my prompt's "no column without a requirement" rule flagged my own timestamps (I kept them and added a traceability requirement); start times not forced onto :00/:30; case-sensitive email uniqueness; the need to lock rows for status changes; the Python vs PostgreSQL weekday numbering difference.
+
+## Entry 5 – 2027-01-01 – Architecture and API
+**Tools:** Claude (chat); Claude Code (Opus 5.6), plan mode
+**What I did:** Described the architecture (React/Vercel, FastAPI/Render, PostgreSQL, JWT + bcrypt). Review corrected my explanation of bcrypt vs JWT and that not all routes are protected.
+**What Claude Code caught:** where the token is stored (chose sessionStorage, D10); bcrypt's 72-byte password limit; servers running in UTC; the seeded staff password leaking into Git; Render's free-tier limits.
+**Result:** 15 endpoints, each traced to a story; a request-flow walkthrough; a consistent error format.
