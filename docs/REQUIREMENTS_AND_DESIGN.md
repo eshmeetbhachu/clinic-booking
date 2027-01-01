@@ -10,7 +10,7 @@ There are two roles: **patient** and **staff**.
 
 **In scope**
 
-- User stories CB-1 to CB-11
+- User stories CB-3 to CB-13
 - Seeded staff accounts, doctors and working hours
 - Sample data only
 
@@ -33,21 +33,21 @@ There are two roles: **patient** and **staff**.
 
 | Story | Title | Priority | Reason |
 |---|---|---|---|
-| CB-1 | Create an account | Must | Patients need an account before they can book. |
-| CB-2 | Log in | Must | Every protected action depends on identity and role. |
-| CB-3 | See doctors | Must | First step of booking. |
-| CB-4 | Book an appointment | Must | Core purpose of the system. |
-| CB-5 | See upcoming appointments | Must | Patients need to confirm and find their bookings; CB-6 starts here. |
-| CB-6 | Cancel an appointment | Must | Without it, unwanted slots stay blocked. |
-| CB-7 | Reschedule an appointment | Should | Useful, but cancelling and rebooking is a workaround. |
-| CB-8 | View a day's appointments | Must | Main staff need; CB-9 starts here. |
-| CB-9 | Mark completed or no-show | Must | Small, and CB-6 AC-4 depends on these statuses. |
-| CB-10 | Add and update doctors | Could | Seeded data covers it, it rarely changes, and no other story needs it. |
-| CB-11 | Set working hours | Should | Seeded at first, but hours change and they control every slot. |
+| CB-3 | Create an account | Must | Patients need an account before they can book. |
+| CB-4 | Log in | Must | Every protected action depends on identity and role. |
+| CB-5 | See doctors | Must | First step of booking. |
+| CB-6 | Book an appointment | Must | Core purpose of the system. |
+| CB-7 | See upcoming appointments | Must | Patients need to confirm and find their bookings; CB-8 starts here. |
+| CB-8 | Cancel an appointment | Must | Without it, unwanted slots stay blocked. |
+| CB-9 | Reschedule an appointment | Should | Useful, but cancelling and rebooking is a workaround. |
+| CB-10 | View a day's appointments | Must | Main staff need; CB-11 starts here. |
+| CB-11 | Mark completed or no-show | Must | Small, and CB-8 AC-4 depends on these statuses. |
+| CB-12 | Add and update doctors | Could | Seeded data covers it, it rarely changes, and no other story needs it. |
+| CB-13 | Set working hours | Should | Seeded at first, but hours change and they control every slot. |
 
-After the Must stories, the build order is CB-11, CB-7, then CB-10.
+After the Must stories, the build order is CB-13, CB-9, then CB-12.
 
-#### CB-1 Create an account (Must)
+#### CB-3 Create an account (Must)
 
 As a new patient, I want to create an account with my name, email and password, so that I can book and manage my appointments.
 
@@ -56,7 +56,7 @@ As a new patient, I want to create an account with my name, email and password, 
 - **AC-3 Invalid input:** Given a blank name, badly formed email or password under 8 characters, when I submit, then no account is created and each invalid field shows a message.
 - **AC-4 No staff sign-up:** Given I am registering, when my request tries to set a staff role, then I never receive staff access.
 
-#### CB-2 Log in (Must)
+#### CB-4 Log in (Must)
 
 As a patient or staff member, I want to log in securely, so that only I can access what my role allows.
 
@@ -65,7 +65,7 @@ As a patient or staff member, I want to log in securely, so that only I can acce
 - **AC-3 Wrong role:** Given I am logged in as a patient, when I request a staff page or action, then it is rejected and no staff data is returned.
 - **AC-4 Session ended:** Given my session has expired or I logged out, when I open a protected page, then I am asked to log in.
 
-#### CB-3 See doctors (Must)
+#### CB-5 See doctors (Must)
 
 As a patient, I want to see a list of doctors and their specialisations, so that I can choose the right doctor.
 
@@ -73,7 +73,7 @@ As a patient, I want to see a list of doctors and their specialisations, so that
 - **AC-2 Empty list:** Given there are no doctors, when I open the page, then I see a "no doctors available" message.
 - **AC-3 Load failure:** Given the list cannot be loaded, when I open the page, then I see an error and can retry.
 
-#### CB-4 Book an appointment (Must)
+#### CB-6 Book an appointment (Must)
 
 As a patient, I want to choose a doctor and one of their free time slots, so that I can book a consultation.
 
@@ -87,7 +87,7 @@ As a patient, I want to choose a doctor and one of their free time slots, so tha
 - **AC-8 Too far ahead:** Given a date more than 30 days ahead, when I try to book it, then the booking is rejected and I am told the booking limit.
 - **AC-9 Staff cannot book:** Given I am logged in as staff, when I try to book an appointment, then the request is rejected as not permitted.
 
-#### CB-5 See upcoming appointments (Must)
+#### CB-7 See upcoming appointments (Must)
 
 As a patient, I want to see my upcoming appointments, so that I can keep track of them.
 
@@ -96,7 +96,7 @@ As a patient, I want to see my upcoming appointments, so that I can keep track o
 - **AC-3 No appointments:** Given I have no upcoming appointments, when I open the list, then I see a message and a link to book.
 - **AC-4 Only my own:** Given other patients have appointments, when I open the list, then I never see theirs.
 
-#### CB-6 Cancel an appointment (Must)
+#### CB-8 Cancel an appointment (Must)
 
 As a patient, I want to cancel an upcoming appointment, so that the slot is freed if I can't attend.
 
@@ -108,7 +108,7 @@ As a patient, I want to cancel an upcoming appointment, so that the slot is free
 - **AC-6 Past appointment:** Given an appointment's time has already passed but it is still marked booked, when I try to cancel it, then the cancellation is rejected and I am told past appointments cannot be cancelled.
 - **AC-7 Not logged in:** Given I am not logged in, when I try to cancel an appointment, then the request is rejected and I am asked to log in.
 
-#### CB-7 Reschedule an appointment (Should)
+#### CB-9 Reschedule an appointment (Should)
 
 As a patient, I want to reschedule an appointment to another free slot, so that I can move it to a time that suits me.
 
@@ -117,7 +117,7 @@ As a patient, I want to reschedule an appointment to another free slot, so that 
 - **AC-3 Cannot be rescheduled:** Given my appointment is cancelled, completed, no-show or past, when I try to reschedule it, then the request is rejected and I am told why.
 - **AC-4 Someone else's appointment:** Given an appointment belongs to another patient, when I try to reschedule it, then the request is rejected, the appointment is not changed, and the response does not reveal that it exists.
 
-#### CB-8 View a day's appointments (Must)
+#### CB-10 View a day's appointments (Must)
 
 As a staff member, I want to view all appointments for a chosen day, so that I can prepare for the day and manage patient flow.
 
@@ -126,7 +126,7 @@ As a staff member, I want to view all appointments for a chosen day, so that I c
 - **AC-3 Empty day:** Given a day has no appointments, when I choose it, then I see a message saying so.
 - **AC-4 Patients blocked:** Given I am logged in as a patient, when I request the day view, then it is rejected and no appointment data is returned.
 
-#### CB-9 Mark completed or no-show (Must)
+#### CB-11 Mark completed or no-show (Must)
 
 As a staff member, I want to mark an appointment as completed or no-show, so that the clinic keeps accurate records.
 
@@ -136,7 +136,7 @@ As a staff member, I want to mark an appointment as completed or no-show, so tha
 - **AC-4 Correcting a mistake:** Given an appointment is completed or no-show, when I switch it to the other status as staff, then it is updated. It cannot return to booked.
 - **AC-5 Patients blocked:** Given I am logged in as a patient, when I try to mark any appointment, then the request is rejected and nothing changes.
 
-#### CB-10 Add and update doctors (Could)
+#### CB-12 Add and update doctors (Could)
 
 As a staff member, I want to add and update doctor information, so that patients see accurate details.
 
@@ -145,7 +145,7 @@ As a staff member, I want to add and update doctor information, so that patients
 - **AC-3 Invalid input:** Given the name or specialisation is blank, when I save as staff, then nothing is saved and the field shows a message.
 - **AC-4 Patients blocked:** Given I am logged in as a patient, when I try to add or update a doctor, then the request is rejected and nothing changes.
 
-#### CB-11 Set working hours (Should)
+#### CB-13 Set working hours (Should)
 
 As a staff member, I want to set and update doctors' working hours, so that patients can see which slots are free.
 

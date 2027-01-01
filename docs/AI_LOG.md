@@ -1,6 +1,8 @@
 # AI Usage Log
 
 ## Entry 1 – 2027-01-01 – Requirements: stories and acceptance criteria
+**Note:** Story IDs in this entry are from before the Jira renumbering; add 2 to get the current ID (for example, CB-4 is now CB-6).
+
 **Tools:** Claude (chat, as a mentor/reviewer); Claude Code (opus 5.6) in plan mode
 **Goal:** Turn my user stories into testable acceptance criteria, set priorities, and list non-functional requirements.
 
@@ -20,6 +22,8 @@
 - I hadn't thought about any of these three cases. They're now decisions D3–D5.
 
 ## Entry 2 – 2027-01-01 – Requirements plan reviewed and written
+**Note:** Story IDs in this entry are from before the Jira renumbering; add 2 to get the current ID (for example, CB-4 is now CB-6).
+
 **Tool:** Claude Code (opus 5.6), plan mode
 **Result:** A plan with a critique of my stories, criteria for every story, priorities, non-functional requirements and assumptions.
 **What it caught that I missed:**
