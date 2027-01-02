@@ -29,6 +29,8 @@ PowerShell, from the repository root. Needs Docker Desktop, Python 3.13 and Node
   - Sample data: `python seed.py`
   - Run: `uvicorn app.main:app --reload` (http://127.0.0.1:8000)
   - Tests: `python -m pytest`
+  - One test: `python -m pytest tests/test_seed.py::test_seed_twice_changes_nothing`
+  - New migration: `alembic revision --autogenerate -m "..."`, then review the file
   - Lint and format: `ruff check .` and `ruff format .`
 - Frontend, from `frontend/`:
   - Install: `npm install`
