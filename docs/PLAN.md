@@ -68,7 +68,7 @@ Each phase lists its goal, what is built, and how it is verified before moving o
 |---|---|
 | 0 – Project setup | Done |
 | 1 – Foundation | Done |
-| 2 – Accounts and login | To do |
+| 2 – Accounts and login | Done |
 | 3 – Doctors and free slots | To do |
 | 4 – Booking | To do |
 | 5 – Managing my appointments | To do |

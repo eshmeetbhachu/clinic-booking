@@ -1,5 +1,9 @@
+from typing import Annotated
+
 from email_validator import EmailNotValidError, validate_email
-from pydantic import BaseModel, SecretStr, field_validator
+from pydantic import AfterValidator, BaseModel, SecretStr, field_validator
+
+from app.models import UserRole
 
 
 def can_be_stored(text: str) -> bool:
@@ -11,11 +15,25 @@ def can_be_stored(text: str) -> bool:
     return "\x00" not in text
 
 
+def normalise_email(email: str) -> str:
+    """Normalised, so one address typed in two Unicode forms is one account."""
+    try:
+        return validate_email(email.strip(), check_deliverability=False).normalized
+    except EmailNotValidError:
+        raise ValueError(
+            "Enter a valid email address, like asha@example.com."
+        ) from None
+
+
+# Registration and login must normalise emails in the same way.
+Email = Annotated[str, AfterValidator(normalise_email)]
+
+
 class RegisterRequest(BaseModel):
     """A new patient. Has no role, so one sent by the browser is ignored."""
 
     name: str
-    email: str
+    email: Email
     # SecretStr keeps the password out of logs and error messages.
     password: SecretStr
 
@@ -28,17 +46,6 @@ class RegisterRequest(BaseModel):
         if not can_be_stored(name):
             raise ValueError("Your name contains a character that is not allowed.")
         return name
-
-    @field_validator("email")
-    @classmethod
-    def check_email(cls, email: str) -> str:
-        try:
-            # Normalised, so one address typed in two Unicode forms is one account.
-            return validate_email(email.strip(), check_deliverability=False).normalized
-        except EmailNotValidError:
-            raise ValueError(
-                "Enter a valid email address, like asha@example.com."
-            ) from None
 
     @field_validator("password")
     @classmethod
@@ -58,3 +65,21 @@ class RegisterResponse(BaseModel):
     id: int
     name: str
     email: str
+
+
+class LoginRequest(BaseModel):
+    email: Email
+    password: SecretStr
+
+    @field_validator("password")
+    @classmethod
+    def check_password(cls, password: SecretStr) -> SecretStr:
+        # The registration rules don't apply: a wrong password is just wrong.
+        if not password.get_secret_value():
+            raise ValueError("Enter your password.")
+        return password
+
+
+class LoginResponse(BaseModel):
+    token: str
+    role: UserRole

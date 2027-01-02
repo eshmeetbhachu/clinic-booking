@@ -10,17 +10,6 @@ function apiUrl(path) {
   return `${API_URL}${path}`
 }
 
-/** True if the API answers its health check, false for any failure. */
-export async function isApiReachable() {
-  try {
-    const response = await fetch(apiUrl('/health'))
-    const body = await response.json()
-    return response.ok && body.status === 'ok'
-  } catch {
-    return false
-  }
-}
-
 /**
  * Send JSON to the API. Resolves to { data } on success, or to
  * { error: { code, message, fields } } on failure. Never throws.
@@ -47,4 +36,9 @@ async function post(path, body) {
 /** Create a patient account. */
 export function register({ name, email, password }) {
   return post('/auth/register', { name, email, password })
+}
+
+/** Log in a patient or staff member. The data is { token, role }. */
+export function logIn({ email, password }) {
+  return post('/auth/login', { email, password })
 }

@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -19,6 +19,8 @@ class Settings(BaseSettings):
 
     database_url: str
     frontend_origin: str
+    # Signs the login tokens. Anyone who has it can log in as any user.
+    jwt_secret: SecretStr = Field(min_length=32)
     # Needed only by the tests and by seed.py, so the API starts without them.
     test_database_url: str | None = None
     seed_staff_password: SecretStr | None = None

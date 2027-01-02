@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate } from 'react-router'
 import { register } from '../api.js'
+import Field from '../components/Field.jsx'
+import { getSession, homePage } from '../session.js'
 
 const FIELDS = [
   { name: 'name', label: 'Full name', type: 'text', autoComplete: 'name', placeholder: 'Asha Verma' },
@@ -41,38 +43,13 @@ function findErrors({ name, email, password, confirmPassword }) {
   return errors
 }
 
-function Field({ name, label, hint, error, ...inputProps }) {
-  const message = error ?? hint
-  return (
-    <div className="mt-4">
-      <label htmlFor={name} className="block text-slate-900">
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        aria-invalid={Boolean(error)}
-        aria-describedby={message ? `${name}-message` : undefined}
-        className={`mt-1 w-full rounded border px-3 py-2 ${error ? 'border-red-700' : 'border-slate-400'}`}
-        {...inputProps}
-      />
-      {message && (
-        <p
-          id={`${name}-message`}
-          className={`mt-1 text-sm ${error ? 'text-red-700' : 'text-slate-600'}`}
-        >
-          {message}
-        </p>
-      )}
-    </div>
-  )
-}
-
 export default function Register() {
   const navigate = useNavigate()
   const [fieldErrors, setFieldErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [sending, setSending] = useState(false)
+
+  if (getSession()) return <Navigate to={homePage()} replace />
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -87,7 +64,7 @@ export default function Register() {
     setSending(false)
 
     if (!error) {
-      navigate('/login', { state: { registered: true } })
+      navigate('/login', { state: { message: 'Account created. You can now log in.' } })
     } else if (error.code === 'email_taken') {
       setFieldErrors({ email: error.message })
     } else {

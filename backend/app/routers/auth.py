@@ -1,15 +1,20 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.errors import AppError
 from app.models import User, UserRole
-from app.schemas.auth import RegisterRequest, RegisterResponse
-from app.security import hash_password
+from app.schemas.auth import (
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    RegisterResponse,
+)
+from app.security import create_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -36,3 +41,19 @@ def register(
         raise AppError(409, "email_taken", "This email is already registered.")
     db.commit()
     return RegisterResponse(id=user_id, name=details.name, email=details.email)
+
+
+@router.post("/login")
+def login(
+    details: LoginRequest, db: Annotated[Session, Depends(get_db)]
+) -> LoginResponse:
+    """Log in a patient or staff member."""
+    user = db.scalar(
+        select(User).where(func.lower(User.email) == func.lower(details.email))
+    )
+    if user is None or not verify_password(
+        details.password.get_secret_value(), user.password_hash
+    ):
+        # The same answer in both cases, so it doesn't say which one was wrong.
+        raise AppError(401, "invalid_login", "Invalid email or password.")
+    return LoginResponse(token=create_token(user.id), role=user.role)
