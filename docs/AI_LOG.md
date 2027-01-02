@@ -65,3 +65,11 @@
 **What was wrong / changed:** VS Code flagged the AI-written argument-hint as invalid YAML (square brackets are read as a list); quoting it fixed it. The hook closes the gaps the security-reviewer found in my permission rules.
 **Tested:** A Python one-liner reading .env, which my permission rules didn't cover, was blocked by the hook; .env.example was still readable.
 **Takeaway:** Skills make the workflow repeatable; hooks enforce rules with code instead of relying on instructions.
+
+## Entry 8 – 2027-01-02 – Phase 1: Foundation and /init comparison
+**Tools:** Claude Code (Opus 5.6), plan mode
+**What I did:** Planned the foundation in plan mode (structure matching my rule paths, the full migration, seed, test setup, frontend health page), approved it, then ran and verified every step myself.
+**What the AI changed / I checked:** Switched to Python 3.13 and Node 22 to match what I had installed. Replaced httpx with httpx2; the name looked like a possible typosquat, so I checked PyPI: it's official, from the same maintainers. It couldn't test the database because Docker wasn't running, and my hook stopped it touching .env, so I created the .env files and ran the database steps myself.
+**Tested:** migration with both partial unique indexes and the :00/:30 check, seed run twice with no duplicates, all tests passing, frontend showing "API is reachable", and "not reachable" after stopping the API.
+**/init:** Ran it in plan mode so it couldn't overwrite my file. It found code conventions mine lacked (call the clock through its module, use AppError, the test fixture can't test simultaneous bookings); mine had the workflow, guardrails and domain rules it lacked. Put the conventions into backend/ and frontend/ CLAUDE.md files so they load only where needed.
+**Takeaway:** /init describes the code; my CLAUDE.md describes how to work. My guardrails worked: the AI couldn't touch secrets, so that step stayed mine.
