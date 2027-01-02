@@ -109,3 +109,11 @@
 **What the reviews caught:** a duplicated tab keeps showing appointments after logging out in the other tab; browsers could keep a stored copy of the list (fixed with no-store headers).
 **What I decided:** moved the duplicated-tab fix to Phase 8, since logout doesn't revoke the token on the server anyway (D6 trade-off).
 **Takeaway:** Know where your design's protection really ends.
+
+## Entry 14 – 2027-01-02 – CB-8 Cancel an appointment
+**Tools:** Claude Code (Opus 5.6), plan mode + /story; test-writer, code-reviewer, security-reviewer
+**What I did:** Approved the plan after asking Claude Code to run the browser checks itself in headless Edge, then tried the page by hand before the commit.
+**What the AI produced:** Cancel endpoint that locks the appointment row before checking it (D9), a confirmation dialog, and 37 new tests (235 in total). With the lock temporarily disabled, both simultaneous-request tests failed, so they really test it.
+**What was wrong / changed:** The Edge run found keyboard focus was lost after the dialog closed, which the backend tests can't see. The code review found that holding Enter on "Cancel" could also confirm it, so the dialog now starts on "Keep it". The security review found no test that another patient's appointment is never locked (a delay would reveal it exists), so one was added.
+**Left open:** "Cancelling…" isn't announced to screen readers; the simultaneous-request tests can leave rows behind if their set-up fails.
+**Takeaway:** Backend tests can all pass while the page still has bugs, so check it in a real browser too.
