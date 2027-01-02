@@ -95,3 +95,10 @@
 **What the reviews caught:** the security review noted that a page left open stays visible after the 60 minutes are up, until the user clicks something. That's harmless here, but it matters for pages that show patient details.
 **What I decided:** left out the Book button (it comes with CB-6) and the optional filter; noted the idle-page fix for CB-7 and CB-10.
 **Takeaway:** Build shared pieces once, in the first story that needs them.
+
+## Entry 12 – 2027-01-02 – CB-6 Book an appointment
+**Tools:** Claude Code (Opus 5.6), plan mode + /story; test-writer, code-reviewer, security-reviewer
+**What happened:** Free-slots and booking endpoints, plus the booking page. One function computes slots for both endpoints. The database's unique indexes decide clashes (ON CONFLICT DO NOTHING), tested with two real connections booking at once: exactly one succeeds.
+**What went wrong:** a test showed that FastAPI reads the body before the login check, so broken JSON from a logged-out user gets 422, not 401. Claude Code asked me instead of changing the test. Also, typing a date gave the year 0027: the browser check missed it, and the code review caught it.
+**What I decided:** accepted the 422 and recorded it as D11, with the requirements updated; had D8 reworded to match the code.
+**Takeaway:** Tests and reviews catch different bugs, so use both. And a test never changes without a recorded decision.
