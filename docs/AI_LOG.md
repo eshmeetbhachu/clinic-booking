@@ -88,3 +88,10 @@
 **What the reviews caught:** the example JWT secret in .env.example was long enough to be accepted, so anyone copying it could forge logins; it's now deliberately too short. Also a 500 on oddly formed tokens, now a 401.
 **What I changed:** generated my own secret and kept it out of chat and Git; noticed that fixes made after the reviews were never re-reviewed, and updated my /story skill to re-review them.
 **Takeaway:** The page guard is only convenience; the API checks are the real protection.
+
+## Entry 11 – 2027-01-02 – CB-5 See doctors
+**Tools:** Claude Code (Opus 5.6), plan mode + /story; test-writer, code-reviewer, security-reviewer
+**What happened:** First protected endpoint (GET /doctors) and the first page that loads data. A shared request helper sends the token, and a 401 ends the session. A late 401 for an old token can't end a newer login.
+**What the reviews caught:** the security review noted that a page left open stays visible after the 60 minutes are up, until the user clicks something. That's harmless here, but it matters for pages that show patient details.
+**What I decided:** left out the Book button (it comes with CB-6) and the optional filter; noted the idle-page fix for CB-7 and CB-10.
+**Takeaway:** Build shared pieces once, in the first story that needs them.
