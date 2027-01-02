@@ -73,3 +73,11 @@
 **Tested:** migration with both partial unique indexes and the :00/:30 check, seed run twice with no duplicates, all tests passing, frontend showing "API is reachable", and "not reachable" after stopping the API.
 **/init:** Ran it in plan mode so it couldn't overwrite my file. It found code conventions mine lacked (call the clock through its module, use AppError, the test fixture can't test simultaneous bookings); mine had the workflow, guardrails and domain rules it lacked. Put the conventions into backend/ and frontend/ CLAUDE.md files so they load only where needed.
 **Takeaway:** /init describes the code; my CLAUDE.md describes how to work. My guardrails worked: the AI couldn't touch secrets, so that step stayed mine.
+
+## Entry 9 – 2027-01-02 – CB-3 Create an account
+**Tools:** Claude Code (Opus 5.6), plan mode + /story; test-writer, code-reviewer, security-reviewer subagents
+**What happened:** Plan covered all four criteria; AC-4 is handled by design (the request schema has no role field). Duplicate emails, including simultaneous ones, are handled by the database's unique index rather than a check-then-insert.
+**What the reviews caught:** each duplicate registration wrote the patient's email into the PostgreSQL log; invalid Unicode caused a 500; mismatched passwords hid other field errors. All fixed and re-tested, then re-reviewed.
+**Left open:** the browser shows server errors as "couldn't reach the clinic" (missing CORS headers on 500s), to fix in the review phase.
+**Tested:** 61 backend tests (27 new), lint and build clean; I tried the page myself.
+**Takeaway:** The security reviewer found a privacy leak in the database log that my tests would never have caught.
