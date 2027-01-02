@@ -57,7 +57,7 @@ def returning(marker):
 
 @pytest.fixture
 def protected(db):
-    """A small app with one route per role, as no real protected endpoint exists yet."""
+    """A small app with one route per role, as no real endpoint is limited to one role yet."""
     app = FastAPI()
     register_error_handlers(app)
     app.dependency_overrides[get_db] = lambda: db

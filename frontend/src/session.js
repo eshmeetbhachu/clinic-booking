@@ -2,6 +2,8 @@
 // It decides which pages to show; the API checks the token on every request.
 const KEY = 'session'
 
+const SESSION_ENDED = 'session-ended'
+
 const HOME_PAGES = { patient: '/appointments', staff: '/schedule' }
 
 /** When a token expires, in milliseconds. */
@@ -33,6 +35,23 @@ export function getSession() {
   } catch {
     return null
   }
+}
+
+/**
+ * Log out because the API refused this token, and tell the page guard.
+ * Does nothing if the user has logged in again since, with a newer token.
+ */
+export function endSession(token) {
+  const session = getSession()
+  if (session && session.token !== token) return
+  clearSession()
+  window.dispatchEvent(new Event(SESSION_ENDED))
+}
+
+/** Calls the listener when the API ends the session. Returns a function that stops it. */
+export function onSessionEnded(listener) {
+  window.addEventListener(SESSION_ENDED, listener)
+  return () => window.removeEventListener(SESSION_ENDED, listener)
 }
 
 /** The first page for the logged-in user, or the login page. */

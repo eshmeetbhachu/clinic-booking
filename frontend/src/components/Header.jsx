@@ -3,7 +3,10 @@ import { clearSession, getSession } from '../session.js'
 
 // Each story adds the link for its own page.
 const LINKS = {
-  patient: [{ to: '/appointments', label: 'My Appointments' }],
+  patient: [
+    { to: '/doctors', label: 'Doctors' },
+    { to: '/appointments', label: 'My Appointments' },
+  ],
   staff: [{ to: '/schedule', label: 'Daily Schedule' }],
 }
 
