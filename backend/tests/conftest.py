@@ -9,9 +9,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, make_url
 from sqlalchemy.orm import Session
 
+from app import clock
 from app.config import BACKEND_DIR, get_settings
 from app.db import get_db
 from app.main import app
+from tests.helpers import NOW
 
 
 def get_test_database_url() -> str:
@@ -66,3 +68,14 @@ def client(db: Session) -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def set_time(monkeypatch):
+    """Stops the clock at NOW. Call the result to move it to another moment."""
+
+    def set_to(moment):
+        monkeypatch.setattr(clock, "now", lambda: moment)
+
+    set_to(NOW)
+    return set_to

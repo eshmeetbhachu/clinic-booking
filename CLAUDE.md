@@ -6,7 +6,7 @@ Built as a one-week, AI-assisted SDLC project. Sample data only: the staff accou
 
 ## Key documents
 - `docs/REQUIREMENTS_AND_DESIGN.md`: user stories with acceptance criteria, non-functional requirements, screens, data model, architecture, API endpoints. The source of truth for what to build.
-- `docs/DECISIONS.md`: decisions D1–D10 and their reasons. Don't reopen a decision without asking.
+- `docs/DECISIONS.md`: decisions D1–D11 and their reasons. Don't reopen a decision without asking.
 - `docs/PLAN.md`: build phases and progress (imported below).
 - `docs/AI_LOG.md`: my log of AI usage. Only I edit it.
 
@@ -56,7 +56,7 @@ PowerShell, from the repository root. Needs Docker Desktop, Python 3.13 and Node
 ## Domain rules to remember
 - Clinic timezone is Asia/Kolkata. Work out "today" and "past" in clinic time, never server time.
 - Slots are 30 minutes and start on :00 or :30. Patients can book from now up to 30 days ahead.
-- Double booking is prevented by partial unique indexes in PostgreSQL (D8); application checks only give clearer messages.
+- Double booking is prevented by partial unique indexes in PostgreSQL (D8); the API works out the message afterwards.
 - The patient's identity comes from the token, never the request body. Check ownership first; another patient's appointment returns the same 404 as a missing one.
 - Status changes lock the appointment row first (D9). Completed and no-show can switch; nothing goes back to booked.
 - Weekdays are 0 = Monday to 6 = Sunday; calculate them in Python, not PostgreSQL.

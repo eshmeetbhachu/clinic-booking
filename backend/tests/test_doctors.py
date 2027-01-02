@@ -3,38 +3,15 @@
 AC-3 (load failure and retry) is page behaviour, checked in the browser.
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
-from app import clock
-from app.models import Doctor, User, UserRole
-from app.security import create_token
+from app.models import Doctor, UserRole
+from tests.helpers import NOT_LOGGED_IN, NOW, headers_for
 
-NOW = datetime(2030, 3, 15, 10, 0, tzinfo=clock.CLINIC_TZ)
-NOT_LOGGED_IN = {"code": "not_logged_in", "message": "Please log in to continue."}
-
-
-@pytest.fixture(autouse=True)
-def set_time(monkeypatch):
-    def set_to(moment):
-        monkeypatch.setattr(clock, "now", lambda: moment)
-
-    set_to(NOW)
-    return set_to
-
-
-def headers_for(db, role):
-    # These tests never log in, so the hash doesn't need to be a real one.
-    user = User(
-        name="Test User",
-        email=f"{role.value}@example.com",
-        password_hash="not-a-real-hash",
-        role=role,
-    )
-    db.add(user)
-    db.commit()
-    return {"Authorization": f"Bearer {create_token(user.id)}"}
+# Every test here runs at NOW.
+pytestmark = pytest.mark.usefixtures("set_time")
 
 
 def add_doctors(db, *doctors):

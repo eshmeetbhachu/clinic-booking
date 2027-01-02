@@ -238,7 +238,7 @@ As a staff member, I want to set and update doctors' working hours, so that pati
 
 **Order of checks**
 
-When several rules fail at once, the first failure in this order is reported. Login and role are always checked first.
+When several rules fail at once, the first failure in this order is reported. Login and role are always checked first, except that malformed JSON gets 422 before the login check (see D11 in [DECISIONS.md](DECISIONS.md)).
 
 - **Booking:** past, too far ahead, doctor unavailable, patient's own overlap, slot taken.
 - **Cancelling:** ownership, already cancelled, completed or no-show, past.

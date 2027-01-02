@@ -1,25 +1,23 @@
 """CB-4 Log in: POST /auth/login, login tokens and role checks."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import jwt
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
-from app import clock
 from app.config import get_settings
 from app.db import get_db
 from app.dependencies import require_role
 from app.errors import register_error_handlers
-from app.models import User, UserRole
+from app.models import UserRole
 from app.security import create_token, hash_password
+from tests.helpers import NOT_LOGGED_IN, NOW, bearer, create_user
 
 PASSWORD = "correct-horse-battery"
 EMAILS = {UserRole.PATIENT: "asha@example.com", UserRole.STAFF: "staff@example.com"}
-NOW = datetime(2030, 3, 15, 10, 0, tzinfo=clock.CLINIC_TZ)
 INVALID_LOGIN = {"code": "invalid_login", "message": "Invalid email or password."}
-NOT_LOGGED_IN = {"code": "not_logged_in", "message": "Please log in to continue."}
 MARKERS = {UserRole.PATIENT: "patient-only-data", UserRole.STAFF: "staff-only-data"}
 
 
@@ -31,24 +29,10 @@ def password_hash():
 
 @pytest.fixture
 def users(db, password_hash):
-    created = {
-        role: User(
-            name="Test User", email=email, password_hash=password_hash, role=role
-        )
+    return {
+        role: create_user(db, email, role, password_hash)
         for role, email in EMAILS.items()
     }
-    db.add_all(created.values())
-    db.commit()
-    return created
-
-
-@pytest.fixture
-def set_time(monkeypatch):
-    def set_to(moment):
-        monkeypatch.setattr(clock, "now", lambda: moment)
-
-    set_to(NOW)
-    return set_to
 
 
 def returning(marker):
@@ -72,10 +56,6 @@ def protected(db):
 
 def login(client, email, password=PASSWORD):
     return client.post("/auth/login", json={"email": email, "password": password})
-
-
-def bearer(token):
-    return {"Authorization": f"Bearer {token}"}
 
 
 def secret():

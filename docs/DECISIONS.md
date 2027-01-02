@@ -44,9 +44,9 @@
 
 ## D8 – Double booking is prevented by the database (2027-01-01)
 **Options:** (1) check in application code only, (2) partial unique indexes in PostgreSQL
-**Chosen:** 2, with application checks in front for clear error messages
-**Why:** Two simultaneous requests can both pass a code check before either saves. A unique index on (doctor_id, start_time) and on (patient_id, start_time), only for booked appointments, makes the database reject the second one. Cancelled appointments are excluded, so freed slots can be booked again.
-**Trade-off:** Depends on PostgreSQL partial indexes, and the API must turn the database's constraint error into a clear message.
+**Chosen:** 2, inserting with `ON CONFLICT DO NOTHING` and working out the error message afterwards
+**Why:** Two simultaneous requests can both pass a code check before either saves. A unique index on (doctor_id, start_time) and on (patient_id, start_time), only for booked appointments, makes the database reject the second one. Cancelled appointments are excluded, so freed slots can be booked again. With `ON CONFLICT DO NOTHING`, a clash saves nothing and raises no database error, so nothing about it reaches the PostgreSQL log.
+**Trade-off:** Depends on PostgreSQL features (partial indexes and `ON CONFLICT`). When nothing is saved, the API needs a second query to tell the patient whether they already have an appointment then or the slot is taken.
 
 ## D9 – Status changes lock the appointment row (2027-01-01)
 **Options:** (1) check status then update, (2) lock the row, check status, then update
@@ -59,3 +59,9 @@
 **Chosen:** 1
 **Why:** Survives a page refresh but is cleared when the tab closes, which suits shared clinic computers.
 **Trade-off:** Scripts on the page could read it. An httpOnly cookie would be safer but needs cross-site cookie and CSRF setup, since the frontend and API are on different domains.
+
+## D11 – Malformed JSON gets 422 before the login check (2027-01-02)
+**Options:** (1) accept FastAPI's order, (2) add custom code that checks the login before the body is read
+**Chosen:** 1
+**Why:** Malformed JSON gets 422, or 400 if the text can't be decoded, before the login check, because FastAPI parses the body first. Nothing is saved or revealed; all readable requests still get 401 first.
+**Trade-off:** "Login is always checked first" has one exception, for requests that can't be read at all.

@@ -1,45 +1,21 @@
-import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { getDoctors } from '../api.js'
+import LoadError from '../components/LoadError.jsx'
+import { useLoad } from '../hooks/useLoad.js'
 
 export default function Doctors() {
-  const [result, setResult] = useState(null) // null while loading
-  const [attempt, setAttempt] = useState(1)
-
-  useEffect(() => {
-    let ignore = false
-    getDoctors().then((loaded) => {
-      if (!ignore) setResult(loaded)
-    })
-    return () => {
-      ignore = true
-    }
-  }, [attempt])
-
-  function retry() {
-    setResult(null)
-    setAttempt(attempt + 1)
-  }
+  const { result, reload } = useLoad(getDoctors)
 
   return (
     <main className="mx-auto max-w-4xl p-4 sm:p-6">
       <h1 className="text-2xl font-semibold text-slate-900">Doctors</h1>
+      <p className="mt-1 text-slate-600">Choose a doctor to see their free slots</p>
       {!result && (
         <p role="status" className="mt-4 text-slate-600">
           Loading doctors…
         </p>
       )}
-      {result?.error && (
-        <div role="alert" className="mt-4">
-          <p className="text-red-700">Couldn&apos;t load doctors. {result.error.message}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-4 rounded bg-blue-700 px-4 py-2 text-white hover:bg-blue-800"
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      {result?.error && <LoadError what="doctors" error={result.error} onRetry={reload} />}
       {result?.data && <DoctorList doctors={result.data} />}
     </main>
   )
@@ -59,6 +35,9 @@ function DoctorList({ doctors }) {
           <th scope="col" className="px-3 py-2">
             Specialisation
           </th>
+          <th scope="col" className="px-3 py-2">
+            <span className="sr-only">Book</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -66,6 +45,15 @@ function DoctorList({ doctors }) {
           <tr key={doctor.id} className="border-b border-slate-300">
             <td className="px-3 py-3">{doctor.name}</td>
             <td className="px-3 py-3">{doctor.specialisation}</td>
+            <td className="px-3 py-3">
+              <Link
+                to={`/doctors/${doctor.id}/book`}
+                aria-label={`Book with ${doctor.name}`}
+                className="rounded bg-blue-700 px-4 py-2 text-white hover:bg-blue-800"
+              >
+                Book
+              </Link>
+            </td>
           </tr>
         ))}
       </tbody>

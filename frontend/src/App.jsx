@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import Header from './components/Header.jsx'
 import RequireRole from './components/RequireRole.jsx'
+import BookAppointment from './pages/BookAppointment.jsx'
 import DailySchedule from './pages/DailySchedule.jsx'
 import Doctors from './pages/Doctors.jsx'
 import Login from './pages/Login.jsx'
@@ -25,6 +26,14 @@ export default function App() {
           element={
             <RequireRole role="patient">
               <Doctors />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/doctors/:doctorId/book"
+          element={
+            <RequireRole role="patient">
+              <BookAppointment />
             </RequireRole>
           }
         />

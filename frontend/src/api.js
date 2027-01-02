@@ -31,35 +31,46 @@ async function request(path, options) {
   }
 }
 
-/** Send JSON to a public endpoint. */
-function post(path, body) {
-  return request(path, {
+/** The request options for sending JSON. */
+function postJson(body) {
+  return {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-  })
+  }
 }
 
-/** Get data as the logged-in user. Ends the session if the API no longer accepts it. */
-async function getAsUser(path) {
+/** Call the API as the logged-in user. Ends the session if the API no longer accepts it. */
+async function requestAsUser(path, options = {}) {
   const token = getSession()?.token
-  const headers = token ? { Authorization: `Bearer ${token}` } : {}
-  const result = await request(path, { headers })
+  const headers = { ...options.headers }
+  if (token) headers.Authorization = `Bearer ${token}`
+  const result = await request(path, { ...options, headers })
   if (result.error?.code === 'not_logged_in') endSession(token)
   return result
 }
 
 /** Create a patient account. */
 export function register({ name, email, password }) {
-  return post('/auth/register', { name, email, password })
+  return request('/auth/register', postJson({ name, email, password }))
 }
 
 /** Log in a patient or staff member. The data is { token, role }. */
 export function logIn({ email, password }) {
-  return post('/auth/login', { email, password })
+  return request('/auth/login', postJson({ email, password }))
 }
 
 /** All doctors, by name. The data is a list of { id, name, specialisation }. */
 export function getDoctors() {
-  return getAsUser('/doctors')
+  return requestAsUser('/doctors')
+}
+
+/** The start times of a doctor's free slots on a date (YYYY-MM-DD). */
+export function getSlots(doctorId, date) {
+  return requestAsUser(`/doctors/${doctorId}/slots?date=${date}`)
+}
+
+/** Book a slot for the logged-in patient. */
+export function bookAppointment({ doctorId, startTime }) {
+  return requestAsUser('/appointments', postJson({ doctor_id: doctorId, start_time: startTime }))
 }
