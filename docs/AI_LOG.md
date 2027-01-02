@@ -102,3 +102,10 @@
 **What went wrong:** a test showed that FastAPI reads the body before the login check, so broken JSON from a logged-out user gets 422, not 401. Claude Code asked me instead of changing the test. Also, typing a date gave the year 0027: the browser check missed it, and the code review caught it.
 **What I decided:** accepted the 422 and recorded it as D11, with the requirements updated; had D8 reworded to match the code.
 **Takeaway:** Tests and reviews catch different bugs, so use both. And a test never changes without a recorded decision.
+
+## Entry 13 – 2027-01-02 – CB-7 See upcoming appointments
+**Tools:** Claude Code (Opus 5.6), plan mode + /story; test-writer, code-reviewer, security-reviewer
+**What happened:** Upcoming-appointments endpoint and page. The patient comes only from the token; appointments and doctors load in one query (no N+1). Open pages now log out by themselves when the 60 minutes are up.
+**What the reviews caught:** a duplicated tab keeps showing appointments after logging out in the other tab; browsers could keep a stored copy of the list (fixed with no-store headers).
+**What I decided:** moved the duplicated-tab fix to Phase 8, since logout doesn't revoke the token on the server anyway (D6 trade-off).
+**Takeaway:** Know where your design's protection really ends.
