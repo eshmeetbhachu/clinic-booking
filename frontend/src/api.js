@@ -74,3 +74,8 @@ export function getSlots(doctorId, date) {
 export function bookAppointment({ doctorId, startTime }) {
   return requestAsUser('/appointments', postJson({ doctor_id: doctorId, start_time: startTime }))
 }
+
+/** The patient's upcoming appointments, soonest first: a list of { id, start_time, doctor }. */
+export function getMyAppointments() {
+  return requestAsUser('/appointments/mine')
+}

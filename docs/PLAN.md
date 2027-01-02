@@ -54,6 +54,16 @@ Each phase lists its goal, what is built, and how it is verified before moving o
 ## Phase 8 – Review and hardening
 **Goal:** Confidence that the code is correct, secure and clean.
 **Build:** Full test run; code-reviewer and security-reviewer subagent reviews plus my own review; fixes.
+
+Postponed from earlier stories:
+- Logging out in one tab also ends the same session in duplicated tabs (CB-7)
+- 500 responses carry CORS headers, so the browser shows the API's message instead of "We couldn't reach the clinic" (CB-3)
+- After a failed submit, focus moves to the first invalid field (CB-3)
+- Retry keeps keyboard focus while the page reloads its data (CB-5)
+- The password length rule is defined once and shared by the API and `seed.py` (CB-3)
+- Tests check `Cache-Control: no-store` on every logged-in endpoint, not only `/appointments/mine` (CB-7)
+- To decide: a maximum name length (CB-3), and whether to handle a slow device clock delaying the on-screen session expiry (CB-7)
+
 **Verify:** All tests pass; findings and fixes recorded in [CODE_REVIEW.md](CODE_REVIEW.md).
 
 ## Phase 9 – Deployment

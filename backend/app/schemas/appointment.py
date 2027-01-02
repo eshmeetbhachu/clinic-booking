@@ -1,9 +1,18 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, field_serializer
+from pydantic import AwareDatetime, BaseModel, ConfigDict, PlainSerializer
 
 from app.clock import CLINIC_TZ
-from app.schemas.doctor import DoctorId
+from app.schemas.doctor import DoctorId, DoctorResponse
+
+
+def in_clinic_time(moment: datetime) -> str:
+    return moment.astimezone(CLINIC_TZ).isoformat()
+
+
+# The database returns times in its own timezone, so convert them on the way out.
+ClinicTime = Annotated[datetime, PlainSerializer(in_clinic_time)]
 
 
 class BookingRequest(BaseModel):
@@ -18,8 +27,12 @@ class AppointmentResponse(BaseModel):
 
     id: int
     doctor_id: int
-    start_time: datetime
+    start_time: ClinicTime
 
-    @field_serializer("start_time")
-    def in_clinic_time(self, start_time: datetime) -> str:
-        return start_time.astimezone(CLINIC_TZ).isoformat()
+
+class UpcomingAppointment(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    start_time: ClinicTime
+    doctor: DoctorResponse

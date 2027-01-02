@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -19,12 +19,15 @@ bearer = HTTPBearer(auto_error=False)
 def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     db: Annotated[Session, Depends(get_db)],
+    response: Response,
 ) -> User:
     """The logged-in user, loaded from the database on every request."""
     user_id = read_token(credentials.credentials) if credentials else None
     user = db.get(User, user_id) if user_id is not None else None
     if user is None:
         raise AppError(401, "not_logged_in", "Please log in to continue.")
+    # Browsers must not keep one user's data where the next user could see it.
+    response.headers["Cache-Control"] = "no-store"
     return user
 
 
