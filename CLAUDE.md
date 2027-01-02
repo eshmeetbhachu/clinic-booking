@@ -20,7 +20,20 @@ Built as a one-week, AI-assisted SDLC project. Sample data only: the staff accou
 - Tests: pytest, against a real PostgreSQL database
 
 ## Commands
-To be added in Phase 1.
+PowerShell, from the repository root. Needs Docker Desktop, Python 3.13 and Node 22.13 or later. Copy each `.env.example` to `.env` first.
+
+- Databases: `docker compose up -d --wait` (development on port 5433, tests on 5434); stop with `docker compose down`
+- Backend, from `backend/` with the venv active (`.\.venv\Scripts\Activate.ps1`):
+  - Install: `python -m pip install -r requirements.txt`
+  - Migrate: `alembic upgrade head`
+  - Sample data: `python seed.py`
+  - Run: `uvicorn app.main:app --reload` (http://127.0.0.1:8000)
+  - Tests: `python -m pytest`
+  - Lint and format: `ruff check .` and `ruff format .`
+- Frontend, from `frontend/`:
+  - Install: `npm install`
+  - Run: `npm run dev` (http://localhost:5173)
+  - Lint and build: `npm run lint` and `npm run build`
 
 ## How we work
 - One Jira story at a time (CB-3 to CB-13), in the order in `docs/PLAN.md`.

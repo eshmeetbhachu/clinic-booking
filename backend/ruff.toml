@@ -1,0 +1,3 @@
+[lint.isort]
+# Otherwise our alembic/ folder makes ruff treat the package as our own code.
+known-third-party = ["alembic"]
