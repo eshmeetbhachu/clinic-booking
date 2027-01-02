@@ -7,6 +7,7 @@ psycopg[binary]==3.3.11
 pydantic==2.14.4
 pydantic-settings==2.17.0
 bcrypt==5.1.0
+email-validator==2.4.0
 # Windows has no built-in timezone database, which zoneinfo needs.
 tzdata==2026.6
 

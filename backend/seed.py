@@ -6,13 +6,13 @@ Safe to run again: it never changes or duplicates data that is already there.
 
 from datetime import time
 
-import bcrypt
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import Doctor, User, UserRole, WorkingHours
+from app.security import hash_password
 
 STAFF_NAME = "Clinic Staff"
 STAFF_EMAIL = "staff@example.com"
@@ -62,14 +62,13 @@ def seed_staff(session: Session, password: str) -> bool:
             raise SeedError(f"{STAFF_EMAIL} already belongs to a patient account.")
         return False
 
-    password_bytes = password.encode()
-    if len(password) < 8 or len(password_bytes) > 72:
+    if len(password) < 8 or len(password.encode()) > 72:
         raise SeedError("SEED_STAFF_PASSWORD must be 8 characters to 72 bytes long.")
     session.add(
         User(
             name=STAFF_NAME,
             email=STAFF_EMAIL,
-            password_hash=bcrypt.hashpw(password_bytes, bcrypt.gensalt()).decode(),
+            password_hash=hash_password(password),
             role=UserRole.STAFF,
         )
     )

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.errors import register_error_handlers
+from app.routers import auth
 from app.schemas.health import HealthResponse
 
 app = FastAPI(title="Clinic Booking API")
@@ -14,6 +15,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 register_error_handlers(app)
+app.include_router(auth.router)
 
 
 @app.get("/health")
