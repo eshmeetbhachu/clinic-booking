@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { bookAppointment, getDoctors, getSlots } from '../api.js'
 import { clinicDate, formatDay, formatTime } from '../clinicTime.js'
+import DateField from '../components/DateField.jsx'
 import LoadError from '../components/LoadError.jsx'
 import { useLoad } from '../hooks/useLoad.js'
 
@@ -46,30 +47,16 @@ function BookingForm({ doctorId }) {
   const [date, setDate] = useState(today) // null while it's incomplete
   const [sending, setSending] = useState(false)
 
-  function chooseDate(event) {
-    // Typing 2027 gives the years 0002, 0020 and 0202 on the way.
-    const { value } = event.target
-    setDate(value >= '1000' ? value : null)
-  }
-
   return (
     <div className="mt-6 grid gap-6 sm:grid-cols-[16rem_1fr]">
-      <div>
-        <label htmlFor="date" className="block text-slate-900">
-          Date (today up to {MAX_DAYS_AHEAD} days ahead)
-        </label>
-        {/* defaultValue, not value: React would reset the field while the user types. */}
-        <input
-          id="date"
-          type="date"
-          defaultValue={today}
-          min={today}
-          max={clinicDate(MAX_DAYS_AHEAD)}
-          onChange={chooseDate}
-          disabled={sending}
-          className="mt-1 w-full rounded border border-slate-400 px-3 py-2"
-        />
-      </div>
+      <DateField
+        label={`Date (today up to ${MAX_DAYS_AHEAD} days ahead)`}
+        initialDate={today}
+        onChange={setDate}
+        min={today}
+        max={clinicDate(MAX_DAYS_AHEAD)}
+        disabled={sending}
+      />
       <div>
         <h2 className="text-slate-900">Free slots (30 minutes)</h2>
         {date ? (

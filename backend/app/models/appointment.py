@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, pg_enum
 from app.models.doctor import Doctor
+from app.models.user import User
 
 
 class AppointmentStatus(Enum):
@@ -58,3 +59,4 @@ class Appointment(Base):
     )
 
     doctor: Mapped[Doctor] = relationship()
+    patient: Mapped[User] = relationship()

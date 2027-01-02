@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PlainSerializer
 
 from app.clock import CLINIC_TZ
+from app.models import AppointmentStatus
 from app.schemas.doctor import DoctorId, DoctorResponse
 
 
@@ -40,3 +41,22 @@ class UpcomingAppointment(BaseModel):
     id: int
     start_time: ClinicTime
     doctor: DoctorResponse
+
+
+class PatientDetails(BaseModel):
+    """What staff see of a patient. Nothing else may be added without a story."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+    email: str
+
+
+class DayAppointment(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    start_time: ClinicTime
+    status: AppointmentStatus
+    doctor: DoctorResponse
+    patient: PatientDetails

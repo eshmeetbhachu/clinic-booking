@@ -84,3 +84,11 @@ export function getMyAppointments() {
 export function cancelAppointment(id) {
   return requestAsUser(`/appointments/${id}/cancel`, { method: 'POST' })
 }
+
+/**
+ * For staff: every appointment on a date (YYYY-MM-DD), in time order.
+ * The data is a list of { id, start_time, status, doctor, patient }.
+ */
+export function getDayAppointments(date) {
+  return requestAsUser(`/appointments?date=${date}`)
+}

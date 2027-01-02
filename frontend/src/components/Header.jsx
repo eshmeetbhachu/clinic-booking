@@ -22,7 +22,9 @@ export default function Header() {
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-slate-300 bg-slate-100 px-6 py-4">
-      <p className="text-lg font-semibold text-slate-900">Clinic Booking</p>
+      <p className="text-lg font-semibold text-slate-900">
+        Clinic Booking{session?.role === 'staff' && ' · Staff'}
+      </p>
       {session && (
         <nav className="flex flex-wrap items-center gap-6">
           {LINKS[session.role].map(({ to, label }) => (
