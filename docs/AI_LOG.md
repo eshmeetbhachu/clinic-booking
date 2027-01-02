@@ -81,3 +81,10 @@
 **Left open:** the browser shows server errors as "couldn't reach the clinic" (missing CORS headers on 500s), to fix in the review phase.
 **Tested:** 61 backend tests (27 new), lint and build clean; I tried the page myself.
 **Takeaway:** The security reviewer found a privacy leak in the database log that my tests would never have caught.
+
+## Entry 10 – 2027-01-02 – CB-4 Log in
+**Tools:** Claude Code (Opus 5.6), plan mode + /story; test-writer, code-reviewer, security-reviewer
+**What happened:** Login with a 60-minute HS256 JWT holding only the user id and expiry; the role is read from the database on each request; reusable get_current_user and require_role checks. Tests include forged, unsigned (alg: none), expired (59 minutes accepted, 60 refused) and deleted-user tokens.
+**What the reviews caught:** the example JWT secret in .env.example was long enough to be accepted, so anyone copying it could forge logins; it's now deliberately too short. Also a 500 on oddly formed tokens, now a 401.
+**What I changed:** generated my own secret and kept it out of chat and Git; noticed that fixes made after the reviews were never re-reviewed, and updated my /story skill to re-review them.
+**Takeaway:** The page guard is only convenience; the API checks are the real protection.
