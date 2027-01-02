@@ -79,3 +79,8 @@ export function bookAppointment({ doctorId, startTime }) {
 export function getMyAppointments() {
   return requestAsUser('/appointments/mine')
 }
+
+/** Cancel one of the patient's upcoming appointments. */
+export function cancelAppointment(id) {
+  return requestAsUser(`/appointments/${id}/cancel`, { method: 'POST' })
+}

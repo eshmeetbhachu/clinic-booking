@@ -81,7 +81,7 @@ Postponed from earlier stories:
 | 2 – Accounts and login | Done |
 | 3 – Doctors and free slots | Done |
 | 4 – Booking | Done |
-| 5 – Managing my appointments | To do |
+| 5 – Managing my appointments | Done |
 | 6 – Staff day view | To do |
 | 7 – Further features | To do |
 | 8 – Review and hardening | To do |

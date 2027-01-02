@@ -1,4 +1,4 @@
-"""The booking rules: which slots exist, which are free and which can be booked."""
+"""The booking rules: which slots are free, and what can be booked or cancelled."""
 
 from datetime import date, datetime, time, timedelta
 
@@ -127,3 +127,34 @@ def book(db: Session, patient: User, doctor_id: int, start: datetime) -> Appoint
         "slot_taken",
         "This slot is no longer available. Please choose another one.",
     )
+
+
+def cancel(db: Session, patient: User, appointment_id: int) -> Appointment:
+    """Cancel the patient's appointment, or raise an error saying why it can't be."""
+    # The lock makes simultaneous changes to this appointment wait their turn (D9).
+    # Another patient's appointment is not found, just like a missing one.
+    appointment = db.scalar(
+        select(Appointment)
+        .where(Appointment.id == appointment_id, Appointment.patient_id == patient.id)
+        .with_for_update()
+    )
+    if appointment is None:
+        raise AppError(
+            404, "appointment_not_found", "We couldn't find this appointment."
+        )
+    if appointment.status is AppointmentStatus.CANCELLED:
+        raise AppError(
+            409, "already_cancelled", "This appointment is already cancelled."
+        )
+    if appointment.status is not AppointmentStatus.BOOKED:
+        raise AppError(
+            409,
+            "appointment_closed",
+            "Completed or no-show appointments cannot be cancelled.",
+        )
+    if appointment.start_time <= clock.now():
+        raise AppError(
+            409, "past_appointment", "Past appointments cannot be cancelled."
+        )
+    appointment.status = AppointmentStatus.CANCELLED
+    return appointment

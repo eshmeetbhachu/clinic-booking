@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, PlainSerializer
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, PlainSerializer
 
 from app.clock import CLINIC_TZ
 from app.schemas.doctor import DoctorId, DoctorResponse
@@ -13,6 +13,10 @@ def in_clinic_time(moment: datetime) -> str:
 
 # The database returns times in its own timezone, so convert them on the way out.
 ClinicTime = Annotated[datetime, PlainSerializer(in_clinic_time)]
+
+
+# The largest id the database column can hold, as for DoctorId.
+AppointmentId = Annotated[int, Field(ge=1, le=2_147_483_647)]
 
 
 class BookingRequest(BaseModel):

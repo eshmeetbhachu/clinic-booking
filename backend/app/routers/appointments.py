@@ -10,6 +10,7 @@ from app.db import get_db
 from app.dependencies import require_role
 from app.models import Appointment, AppointmentStatus, User, UserRole
 from app.schemas.appointment import (
+    AppointmentId,
     AppointmentResponse,
     BookingRequest,
     UpcomingAppointment,
@@ -46,3 +47,15 @@ def list_my_appointments(
         .options(joinedload(Appointment.doctor))
         .order_by(Appointment.start_time)
     ).all()
+
+
+@router.post("/{appointment_id}/cancel", response_model=AppointmentResponse)
+def cancel_appointment(
+    appointment_id: AppointmentId,
+    patient: Annotated[User, Depends(require_role(UserRole.PATIENT))],
+    db: Annotated[Session, Depends(get_db)],
+) -> Appointment:
+    """Cancel one of the logged-in patient's upcoming appointments."""
+    appointment = booking.cancel(db, patient, appointment_id)
+    db.commit()
+    return appointment
